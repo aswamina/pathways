@@ -40,7 +40,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local Chroma database and Python virtualenv
-/data/
+# Python virtualenv and caches
 .venv/
 __pycache__/
+.pytest_cache/
+
+# runtime output (a sample model log is committed separately with git add -f)
+/logs/
+/plans/
+/handoffs/

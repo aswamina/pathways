@@ -1,0 +1,13 @@
+{
+  "profile_id": "hs-senior-trades-vs-college",
+  "display_label": "Demo persona: Dani, high school senior",
+  "goal_text": "Decide between the electrical apprenticeship and community college, and know what to do before winter break.",
+  "deadline_label": "Before winter break",
+  "consider": {"categories": ["apprenticeship", "community_college_certificate"]},
+  "filters": {},
+  "aid_ids": ["AID-A"],
+  "intents": [
+    {"code": "compare", "label": "Apprenticeship or community college?"},
+    {"code": "before_deadline", "label": "What can I do before winter break?"}
+  ]
+}
