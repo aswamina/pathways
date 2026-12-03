@@ -38,7 +38,7 @@ Success = a working flow that ends on a plan screen with at least one concrete, 
 - The user's answers (age question, diploma question), anything derived from them, any free text, and the advisor note **never** enter model input.
 - Results that depend on Dani's answers are rendered with deterministic templates, not by the model.
 
-**C6. Every model call is logged.** Every call goes through `pathways/model.py` and is appended to `logs/model_calls.jsonl` with: `timestamp`, `call_id`, `model`, `input` (the exact payload sent), `output`, `guard_passed`, `guard_reasons`.
+**C6. Every model call is logged.** Every call goes through `pathways/model.py` and is appended to `logs/model_calls.jsonl` with: `timestamp`, `call_id`, `model`, `input` (the exact payload sent), `output`, `guard_passed`, `guard_reasons`. During `./test.sh`, every call is also written in readable form to `model-calls.log` at the repo root: the exact payload sent and what came back, plus the fallback shown when the guard failed.
 
 **C7. Mock model, clearly labeled.** The default model is a deterministic, offline mock (`model = "mock-v1"`). The UI shows a visible badge: **"Demo mode: simulated AI responses."**
 
@@ -201,7 +201,7 @@ Public functions only; anything not listed here is internal. Dates are `datetime
 ## 9. Tech and layout
 
 - Python 3.11+, Streamlit for the UI (phone-width layout), pytest for tests.
-- One command: `./run.sh` (creates a venv, installs `requirements.txt`, runs `streamlit run app.py`). Tests: `./test.sh` (or `pytest`).
+- One command: `./run.sh` (creates a venv, installs `requirements.txt`, runs `streamlit run app.py`). Tests: `./test.sh`, which prints a pass/fail line per acceptance criterion and writes `model-calls.log`.
 
 ```
 app.py                  # Streamlit UI only; no business logic

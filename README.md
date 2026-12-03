@@ -1,11 +1,63 @@
 # Pathways: Next-Step Slice (Dani)
 
-A small, mobile-first slice of **Pathways** that takes one person to a real next step. **Dani** is a 17-year-old high school senior torn between the Northline electrical apprenticeship and community college, who wants to know what to do before winter break. Dani finishes the flow with a **saved, dated plan**. Every fact on screen is tied to a source record, anything the data can't confirm goes to a human advisor, and nothing personal about Dani reaches the model.
+A small, mobile-first slice of **Pathways** that takes one person to a real next step, built with AI coding agents from a written spec.
 
-- **Spec the agents built from:** [`SPEC.md`](SPEC.md)
-- **How I worked with AI:** [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md)
+- **Run:** `./run.sh`  ·  **Test:** `./test.sh`  (Python 3.11+, no API key or paid service; see [Quick start](#quick-start))
+- **Agent spec:** [`SPEC.md`](SPEC.md)  ·  **Model-call log from the test run:** [`model-calls.log`](model-calls.log)  ·  **Full AI log:** [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md)
 
 ---
+
+## Section A: Build summary
+
+**Who it serves and the next step.** Dani, a 17-year-old senior choosing between the Northline electrical apprenticeship and community college before winter break. The flow ends on a saved, dated plan. Northline applications closed Nov 30, so the plan says to ask an advisor about the next intake, compare Cascade's IT Support and Medical Assistant certificates (both start Jan 6, 2027), and ask whether the Evergreen grant could apply. Every step cites its source record.
+
+**Real vs. mocked.** Real: the records, eligibility rules, privacy gate, output guard, question routing, plan builder and model-call log. Mocked: the model (a deterministic mock, labeled "mock-v1" in the app and log), plus advisor hand-offs and saved plans, which are local JSON files.
+
+**Biggest trade-off.** I spent the time on trust, not breadth: one persona, taps instead of open chat, and code, not the model, deciding eligibility. Dani's answers never reach the model, but the model adds little beyond friendly wording.
+
+**What the checks prove.** Grounding: every fact traces to a record, and the guard blocks invented programs, dates, amounts and promises. Honest unknowns: seats, exact aid and "do I qualify?" always go to an advisor. The minors' boundary: canary values pushed through every input never appear in model-calls.log. **What they'd miss:** a false claim built from valid parts, like "the Medical Assistant Certificate has evening classes [PRG-01]". The name, tag and dates are all real, so the guard passes it.
+
+**The other persona.** Marcus is a new profile file, not new code: community college and workforce training, filtered to evening and six months or less. The matcher returns IT Support and CDL training, and because CDL's record links to dislocated-worker funds, his plan notes they require a layoff notice.
+
+---
+
+## Section B: AI Usage Log
+
+Tools: **Claude, session A** (planning, spec, records, build) and **Claude, session B** (a separate session that wrote the tests from the spec alone, never seeing the code). I reviewed every output against the spec and the challenge, and made the final calls. The full, timestamped log, including what I accepted without change, is in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md).
+
+**1. Records from the challenge table**
+- *Asked:* turn the synthetic data table into structured records the code can check.
+- *Got:* 8 records with fields broken out and the original text kept verbatim.
+- *Changed:* I checked every field against the source table and made sure facts the table doesn't state are `null` (unknown), not `false`. For example, the table never says the college certificates are unpaid, so the app must never imply it.
+
+**2. Persona logic hardcoded in the core (rejected)**
+- *Asked:* build the core logic from the spec.
+- *Got:* working code, but with Dani's program IDs hardcoded into the matcher, the eligibility check and the plan.
+- *Rejected:* I sent it back. Spec updated first, then Dani moved into a profile file (`data/personas/dani.json`), and eligibility became driven by record fields. A new student group is now new data, not new code, which is what a statewide rollout with many user groups needs. A test now enforces that the core contains no persona names or program IDs.
+
+**3. Safety-filter bypass found by an independent test writer (rejected)**
+- *Asked:* in a fresh session that could see only the spec and data, write acceptance tests. I didn't want the AI that wrote the code grading its own work.
+- *Got:* 322 tests, 7 failing. The most serious: the output guard blocked "you're eligible" but let "You’re eligible", with a curly apostrophe, through to the user. Models produce curly quotes all the time.
+- *Changed:* kept the tests strict, had the guard normalize quotes, spacing and case before checking, and re-ran the suite.
+
+**4. Spec vs. code disagreements (my call each time)**
+- *Asked:* triage the remaining failures.
+- *Got:* two places where code and spec disagreed.
+- *Decided:* one went to the code (the "appears to meet requirements" sentence keeps its source tag, which is better grounding), so I updated the spec and the one affected test with a comment. The other went to the spec (undated plan steps use Dani's own "Before winter break"). My rule: a test changes only when the spec changes, never just to make a failure pass.
+
+---
+
+## Why CampusEvolve
+
+Building this slice made the problem concrete for me. Dani missed the Northline apprenticeship deadline by two days, and what they needed isn't more information. They needed to know what's still open, what to do before winter break, and when a human will help. Marcus needs a paying credential in six months, at night, and doesn't know which aid applies. Getting each of them to a real, dated next step is a product I want to build, that show possibilities and provided guidance through the process.
+
+I ran Maps Services at Mapbox, where the hard problem was keeping data fresh, correct and trustworthy at scale. We served 115 billion requests/week. Pathways has a similar problem with higher stakes: a stale deadline or a wrong eligibility answer sends a student down the wrong path. The patterns carry over directly: freshness tracking, evaluation as a release gate, and designing so sensitive data never enters places it can't be governed.
+
+I'd measure success by outcomes, not engagement: the share of users who leave with a dated next step, deadlines met, and how quickly advisor hand-offs are resolved. I want to build the team and the evaluation-first engineering culture that let a state put this in front of thousands of students and trust it.
+
+---
+
+# Technical details
 
 ## Quick start
 
@@ -13,7 +65,8 @@ Requires **Python 3.11+** (`python3 --version`; on a Mac, `brew install python@3
 
 ```bash
 ./run.sh      # opens the app at http://localhost:8501
-./test.sh     # runs the acceptance tests (322 pass, 3 skipped)
+./test.sh     # runs the acceptance tests: prints PASS/FAIL per acceptance criterion
+              # and writes model-calls.log (every model call: exact payload sent + reply)
 ```
 
 The first run creates `.venv` and installs Streamlit and pytest, so it **needs internet once**. After that the app makes **no network calls**: the model is a local mock and Streamlit's usage telemetry is turned off in `.streamlit/config.toml`. There are no accounts, databases or paid services.
@@ -70,7 +123,7 @@ The model has a small job: it turns already-decided, **public** record facts int
 
 ## How the checks prove it works
 
-**322 automated tests pass (3 skipped).** They were written by a **separate AI session that saw only `SPEC.md` and the data files, never the code**, so the AI that built the app wasn't grading its own work. Each test is named for the acceptance criterion it proves (AC-1 to AC-14 in the spec). Judgment calls the test writer made are in [`tests/AMBIGUITIES.md`](tests/AMBIGUITIES.md).
+**`./test.sh` runs 322 automated checks (3 skipped) and prints a PASS/FAIL line for each acceptance criterion, then `RESULT: PASS`.** They were written by a **separate AI session that saw only `SPEC.md` and the data files, never the code**, so the AI that built the app wasn't grading its own work. Each test is named for the acceptance criterion it proves (AC-1 to AC-14 in the spec). Judgment calls the test writer made are in [`tests/AMBIGUITIES.md`](tests/AMBIGUITIES.md).
 
 | Constraint                | How it's proven                                                                                                                                                                                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,6 +137,8 @@ The model has a small job: it turns already-decided, **public** record facts int
 **Skipped (3):** the on-screen parts of AC-2 and AC-11 and the `run.sh` check (AC-12). They were added as placeholders before the UI existed. The UI was then verified with a scripted click-through of the whole flow on both dates (Streamlit's built-in `AppTest`): the canaries typed into the real screens never reached the model log. `run.sh` and `test.sh` were also run from a clean checkout.
 
 ### Check it yourself
+
+After `./test.sh`, open `model-calls.log`: the exact payload sent to the model and what came back, for all ~150 calls in the run. Calls marked `guard=FAIL` are deliberate bad outputs injected by the guard tests, and each one shows the fallback the user saw instead. After clicking through the app:
 
 ```bash
 cat logs/model_calls.jsonl      # every call: timestamp, model "mock-v1", exact input, output, guard result
@@ -132,14 +187,6 @@ Type something distinctive into the advisor note, then `grep -c "<your text>" lo
 
 ---
 
-## Why CampusEvolve
-
-Building this slice made the problem concrete for me. Dani missed the Northline apprenticeship deadline by two days, and what they needed isn't more information. They needed to know what's still open, what to do before winter break, and when a human will help. Marcus needs a paying credential in six months, at night, and doesn't know which aid applies. Getting each of them to a real, dated next step is a product I want to build, that show possibilities and provided guidance through the process.
-
-I ran Maps Services at Mapbox, where the hard problem was keeping data fresh, correct and trustworthy at scale. We served 115 billion requests/week. Pathways has a similar problem with higher stakes: a stale deadline or a wrong eligibility answer sends a student down the wrong path. The patterns carry over directly: freshness tracking, evaluation as a release gate, and designing so sensitive data never enters places it can't be governed.
-
-I'd measure success by outcomes, not engagement: the share of users who leave with a dated next step, deadlines met, and how quickly advisor hand-offs are resolved. I want to build the team and the evaluation-first engineering culture that let a state put this in front of thousands of students and trust it.
-
 ## Repo layout
 
 ```
@@ -153,8 +200,6 @@ SPEC.md                 the agent spec: outcome, constraints, interfaces, accept
 TEST_AGENT_PROMPT.md    the prompt given to the independent test-writing session
 AI_USAGE_LOG.md         how I directed, questioned and corrected the AI
 run.sh / test.sh        one-command run and test
+pytest_ac_report.py     prints the per-criterion PASS/FAIL summary for test.sh
+model-calls.log         every model call from the last ./test.sh run
 ```
-
-## How I used AI
-
-This was built with AI coding agents, driven by a spec. One Claude session helped me plan, drafted the spec and records, and built the code. A second, separate session wrote the tests from the spec alone. I reviewed each output against the spec and the challenge, and redirected where it fell short. The clearest example: the first build hardcoded Dani's program IDs into the core, so I had it move persona details into a profile file and update the spec first. The full record, including what the AI got wrong, is in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md).

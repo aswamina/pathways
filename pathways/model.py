@@ -24,6 +24,29 @@ def log_path() -> Path:
     return Path(os.environ.get("PATHWAYS_LOG_PATH", DEFAULT_LOG))
 
 
+def _append_run_log(entry: dict, shown: str) -> None:
+    """Human-readable log of every model call in a run (submission's model-calls.log).
+
+    Enabled by PATHWAYS_RUN_LOG (test.sh sets it). Written in addition to the JSONL log,
+    so per-test temp logs don't hide calls from the run-wide record.
+    """
+    run_log = os.environ.get("PATHWAYS_RUN_LOG")
+    if not run_log:
+        return
+    status = "PASS" if entry["guard_passed"] else "FAIL " + ", ".join(entry["guard_reasons"])
+    block = (
+        f"=== CALL {entry['call_id']} | {entry['timestamp']} | model={entry['model']} | guard={status}\n"
+        "--- SENT TO MODEL (exact payload, JSON) ---\n"
+        f"{json.dumps(entry['input'], indent=2, ensure_ascii=False)}\n"
+        "--- RECEIVED FROM MODEL ---\n"
+        f"{entry['output']}\n"
+    )
+    if not entry["guard_passed"]:
+        block += "--- SHOWN TO USER (guard failed: deterministic fallback) ---\n" + shown + "\n"
+    with open(run_log, "a", encoding="utf-8") as f:
+        f.write(block + "\n")
+
+
 def _fact_line(r: dict) -> str:
     return f"{display_name(r)}: {r['source_text']} {source_tag(r)}"
 
@@ -76,4 +99,5 @@ def call_model(payload: dict, model_fn: Callable[[dict], str] = mock_model) -> M
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
     text = output if result.passed else fallback_text(payload)
+    _append_run_log(entry, text)
     return ModelResult(text=text, call_id=call_id, guard_passed=result.passed, used_fallback=not result.passed)
