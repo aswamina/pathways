@@ -1,0 +1,9 @@
+# No telemetry, no browser auto-open: the app makes no outbound calls at runtime (SPEC C8).
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[client]
+toolbarMode = "viewer"

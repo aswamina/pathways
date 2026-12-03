@@ -30,11 +30,15 @@ def _fact_line(r: dict) -> str:
 
 def mock_model(payload: dict) -> str:
     """Simulated AI. Deterministic: same input, same output."""
-    lines = [_fact_line(r) for r in payload["records"]]
     if payload["screen"] == "options":
-        intro = "Here are the options in the records that fit what you're weighing."
+        # Short overview; the cards below it show the full facts.
+        lines = [f"{display_name(r)} {source_tag(r)}" for r in payload["records"]]
+    else:
+        lines = [_fact_line(r) for r in payload["records"]]
+    if payload["screen"] == "options":
+        intro = "Here are the options in the records that fit what you're weighing. Each card below shows the details."
         if payload.get("intent") == "before_deadline":
-            intro += " The dates below can help you plan your next steps."
+            intro += " The dates on each card can help you plan your next steps."
     else:  # program_details
         intro = "Here's what the records say about these programs."
     return intro + "\n" + "\n".join(f"- {line}" for line in lines)
