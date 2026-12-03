@@ -1,0 +1,142 @@
+commit 4899af97902f3e44c91f07eda1275b0a4995a35d
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Thu Dec 3 13:28:54 2026 -0600
+
+    README Section A/B; per-criterion test summary; model-calls.log from test run
+
+ README.md           |    79 +-
+ SPEC.md             |     4 +-
+ model-calls.log     | 13338 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ pathways/model.py   |    24 +
+ pytest_ac_report.py |    63 +
+ test.sh             |    14 +-
+ 6 files changed, 13502 insertions(+), 20 deletions(-)
+
+commit f6a7ecb928b4ed2057cee6db4b9022b5dec8a183
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Thu Dec 3 12:36:18 2026 -0600
+
+    Added a Why CampusEvolve section
+
+ README.md | 57 ++++++++++++++++++++++++++++-----------------------------
+ 1 file changed, 28 insertions(+), 29 deletions(-)
+
+commit 76255314cbe0c69ffb5572b6fe7fc0a198270365
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Thu Dec 3 11:48:07 2026 -0600
+
+    README: run, how it works, how checks prove it, scale + privacy plan
+
+ AI_USAGE_LOG.md |  42 ++++++++++-----
+ README.md       | 162 +++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 189 insertions(+), 15 deletions(-)
+
+commit 63a7b1e995aafaa4e705a3a880aa43bfe1e4a492
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 20:10:54 2026 -0600
+
+    updated AI usage log
+
+ AI_USAGE_LOG.md | 32 ++++++++++++++++++++++++++++----
+ 1 file changed, 28 insertions(+), 4 deletions(-)
+
+commit 06044d9b3364f5d0bf909c9ed5d82173eff7cd1b
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 20:10:20 2026 -0600
+
+    Mobile UI (Streamlit), one-command run.sh/test.sh, telemetry off
+
+ .streamlit/config.toml |   9 ++
+ _venv.sh               |  19 ++++
+ app.py                 | 240 +++++++++++++++++++++++++++++++++++++++++++++++++
+ pathways/model.py      |  10 ++-
+ requirements.txt       |   2 +
+ run.sh                 |   5 ++
+ test.sh                |   4 +
+ 7 files changed, 286 insertions(+), 3 deletions(-)
+
+commit 80438d3bb072471af3449508c527891aca938cff
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 20:10:20 2026 -0600
+
+    Fix: previous commit was missing guard curly-quote fix, badge text, AC-5 spec text and AC-11 plan label (stale file copy)
+
+ SPEC.md              |  2 +-
+ pathways/guard.py    | 17 +++++++++++++++--
+ pathways/messages.py |  2 +-
+ pathways/plan.py     |  2 +-
+ 4 files changed, 18 insertions(+), 5 deletions(-)
+
+commit 04c736a5c62516b9736d0514ea388e349c68546c
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 19:40:05 2026 -0600
+
+    Independent test suite (322 pass); fix guard curly-quote bypass; resolve AC-5/AC-11 spec-vs-code calls
+
+ SPEC.md                        |  54 +++++
+ TEST_AGENT_PROMPT.md           |  49 ++++
+ pathways/model.py              |   4 +-
+ pathways/privacy.py            |   2 +-
+ tests/AMBIGUITIES.md           |  43 ++++
+ tests/conftest.py              |  58 +++++
+ tests/support.py               | 252 +++++++++++++++++++
+ tests/test_eligibility.py      | 262 ++++++++++++++++++++
+ tests/test_end_to_end.py       | 117 +++++++++
+ tests/test_grounding.py        | 533 +++++++++++++++++++++++++++++++++++++++++
+ tests/test_persona_agnostic.py | 169 +++++++++++++
+ tests/test_privacy.py          | 349 +++++++++++++++++++++++++++
+ tests/test_unknowns.py         | 201 ++++++++++++++++
+ 13 files changed, 2090 insertions(+), 3 deletions(-)
+
+commit a2b7fdab8cbca333bc7f8d1d1678563e0cacafc0
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 17:56:26 2026 -0600
+
+    added category as a new filed in records.jsonl.  Added a personas folder for personas which is read in and passed in to matcher for eligibility decisions.  Core logic: records, eligibility, privacy gate, mock model + log, guard, router, plan
+
+ .gitignore              |   9 ++-
+ AI_USAGE_LOG.md         |   7 ++-
+ SPEC.md                 |  68 ++++++++++++++++-------
+ data/personas/dani.json |  13 +++++
+ data/records.jsonl      |  10 ++--
+ pathways/__init__.py    |   1 +
+ pathways/eligibility.py | 142 ++++++++++++++++++++++++++++++++++++++++++++++++
+ pathways/guard.py       |  97 +++++++++++++++++++++++++++++++++
+ pathways/matcher.py     |  44 +++++++++++++++
+ pathways/messages.py    |  30 ++++++++++
+ pathways/model.py       |  75 +++++++++++++++++++++++++
+ pathways/personas.py    |  32 +++++++++++
+ pathways/plan.py        | 121 +++++++++++++++++++++++++++++++++++++++++
+ pathways/privacy.py     |  36 ++++++++++++
+ pathways/records.py     |  52 ++++++++++++++++++
+ pathways/router.py      |  53 ++++++++++++++++++
+ 16 files changed, 760 insertions(+), 30 deletions(-)
+
+commit fce0a319459b4439a8bbfb1321111762c2e880a8
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 15:37:34 2026 -0600
+
+    Add records.jsonl (AI draft, human-verified) and AI usage log
+
+ .gitignore         | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ AI_USAGE_LOG.md    | 13 +++++++++++++
+ data/records.jsonl |  8 ++++++++
+ 3 files changed, 67 insertions(+)
+
+commit fd8287a3501ef9eac6ce85d8aa3b1fb7d45242e8
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 15:29:28 2026 -0600
+
+    Add SPEC.md (outcome, constraints, acceptance criteria)
+
+ SPEC.md | 178 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 178 insertions(+)
+
+commit aefb18026faebafc96e98ac59a045f41d55a798e
+Author: Anand Swaminathan <aswamina@gmail.com>
+Date:   Wed Dec 2 14:49:45 2026 -0600
+
+    first commit
+
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
