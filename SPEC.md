@@ -144,6 +144,60 @@ Any `does_not_meet` reason wins over `cannot_confirm`. Every result shows the ad
 
 Keyword rules map text to: `seats` (seat, spot, space, room), `aid_amount` (how much, amount, exact, money, cost covered), `my_eligibility` (eligible, qualify, get in, accepted), `dates` (when, date, deadline, start), `advisor` (advisor, human, person). `seats`, `aid_amount` and `my_eligibility` always return the can't-confirm message + advisor. `dates` answers only with dates in the records for the profile's matched programs, otherwise can't confirm. Unmatched → can't confirm + advisor.
 
+## 8a. Interfaces (the contract tests are written against)
+
+Public functions only; anything not listed here is internal. Dates are `datetime.date`; record dates are ISO strings.
+
+**`pathways.records`**
+- `all_records() -> dict[str, dict]`: all records keyed by ID (a copy).
+- `get(record_id) -> dict`: raises `KeyError` for unknown IDs.
+- `format_date(iso: str) -> str`: `"2026-10-20"` → `"Oct 20, 2026"` (no zero padding).
+- `source_tag(rec) -> str`: `"[PRG-02 · checked Oct 20, 2026]"`, or `"[ADV-01]"` when `last_checked` is null.
+- `display_name(rec) -> str`: e.g. `"Cascade Community College, IT Support Certificate"`.
+
+**`pathways.messages`**
+- `CANT_CONFIRM: str`, `PLAN_LABEL: str`, `DEMO_BADGE: str`, `BANNED_PHRASES: list[str]` (the C3 list).
+- `advisor_offer() -> str`: includes the ADV-01 source tag and "within 2 business days".
+
+**`pathways.personas`**
+- `load(name: str) -> dict`: loads `data/personas/<name>.json` and validates it.
+- `validate(profile: dict) -> dict`: raises `ValueError` for missing fields or an intent code outside the privacy allowlist; `KeyError` for an unknown aid ID. Fills `filters` with `{}` if absent.
+
+**`pathways.matcher`**
+- `matched_program_ids(profile) -> list[str]`: programs in the profile's categories that pass its filters, ordered by category order, then ID.
+
+**`pathways.eligibility`**
+- Constants `MEETS`, `DOES_NOT_MEET`, `CANNOT_CONFIRM` (the status strings in Section 7).
+- `Question(code: str, text: str)`; `Result(status: str, reasons: list[tuple[reason_code, detail, source_id, last_checked]])`.
+- `application_open(record, today) -> bool`: true if no deadline or `today <= deadline`.
+- `has_checkable_requirements(record) -> bool`.
+- `questions_for(record, today) -> list[Question]`.
+- `check(record, answers: dict, today) -> Result`: raises `ValueError` if a required answer is missing or not `yes`/`no`/`not_sure`.
+- `render(result, record) -> list[str]`: deterministic user-facing lines; the last line is `advisor_offer()`.
+
+**`pathways.privacy`**
+- `ALLOWED_SCREENS = {"options", "program_details"}`, `ALLOWED_INTENTS = {"compare", "before_deadline"}`.
+- `build_model_input(*, screen, record_ids, today, intent=None, **anything_else) -> dict`: returns exactly the keys `screen`, `intent`, `records` (full record dicts looked up by ID), `today` (ISO string). Extra keyword arguments are accepted and dropped. Raises `ValueError` for a screen or intent outside the allowlist, `KeyError` for an unknown record ID.
+
+**`pathways.guard`**
+- `check(output: str, payload: dict) -> GuardResult(passed: bool, reasons: list[str])`.
+
+**`pathways.model`**
+- `MODEL_NAME = "mock-v1"`.
+- `mock_model(payload) -> str`; `fallback_text(payload) -> str` (deterministic, from records only).
+- `call_model(payload, model_fn=mock_model) -> ModelResult(text, call_id, guard_passed, used_fallback)`: runs the guard, appends one line to the log, returns the fallback text if the guard fails.
+- The log path is `logs/model_calls.jsonl`, overridable with the env var `PATHWAYS_LOG_PATH` (read at call time).
+
+**`pathways.router`**
+- `classify(text) -> str`: one of `seats`, `aid_amount`, `my_eligibility`, `advisor`, `dates`, `unmatched`.
+- `respond(text, profile) -> tuple[str, list[str]]`: `(intent, user-facing lines)`. Never calls the model.
+
+**`pathways.plan`**
+- `PlanItem(when: str, text: str, source_ids: list[str])`; `Plan(label: str, items: list[PlanItem])`.
+- `build_plan(profile, today, results: dict[str, Result], advisor_requested: bool) -> Plan`.
+- `save_plan(plan, directory: Path) -> Path`: writes JSON.
+- `save_handoff(program_ids, open_questions, note, directory: Path) -> Path`: writes the hand-off packet JSON, including the note.
+
 ## 9. Tech and layout
 
 - Python 3.11+, Streamlit for the UI (phone-width layout), pytest for tests.

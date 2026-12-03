@@ -35,8 +35,8 @@ def mock_model(payload: dict) -> str:
         intro = "Here are the options in the records that fit what you're weighing."
         if payload.get("intent") == "before_deadline":
             intro += " The dates below can help you plan your next steps."
-    else:  # college_details
-        intro = "Here's what the records say about these community college certificates."
+    else:  # program_details
+        intro = "Here's what the records say about these programs."
     return intro + "\n" + "\n".join(f"- {line}" for line in lines)
 
 

@@ -11,7 +11,7 @@ from datetime import date
 
 from .records import get
 
-ALLOWED_SCREENS = {"options", "college_details"}
+ALLOWED_SCREENS = {"options", "program_details"}
 ALLOWED_INTENTS = {"compare", "before_deadline"}
 
 
