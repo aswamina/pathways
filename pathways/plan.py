@@ -91,7 +91,7 @@ def build_plan(profile: dict, today: date, results: dict[str, Result], advisor_r
 
     adv = get(ADVISOR_ID)
     if advisor_requested:
-        plan.items.append(PlanItem(adv["response_time_text"].capitalize(),
+        plan.items.append(PlanItem(soon,
                                    f"Advisor request submitted; response {adv['response_time_text']} {source_tag(adv)}.",
                                    [ADVISOR_ID]))
     else:

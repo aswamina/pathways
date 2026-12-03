@@ -136,7 +136,7 @@ Rules, in order:
 1. `today > application_deadline` → `does_not_meet_listed_requirements`, reason `deadline_passed`. Stop.
 2. For each question: `no` → does not meet (`requirement_not_met`); `not_sure` → `cannot_confirm` (`requirement_unconfirmed`).
 3. A program with no deadline, minimum age or requirements in the records → `cannot_confirm` (`no_requirements_listed`). Absence of listed requirements is not eligibility.
-4. Otherwise `meets_listed_requirements`. The displayed text is: "Based on what you told us, you appear to meet the listed requirements. An advisor confirms eligibility and seats [ADV-01]." Never "you're eligible."
+4. Otherwise `meets_listed_requirements`. The displayed text is: "Based on what you told us, you appear to meet the listed requirements [<program source tag>]. An advisor confirms eligibility and seats." followed by the advisor offer line (which carries the ADV-01 tag). For PRG-02 the tag is `[PRG-02 · checked Oct 20, 2026]`. Never "you're eligible."
 
 Any `does_not_meet` reason wins over `cannot_confirm`. Every result shows the advisor offer.
 

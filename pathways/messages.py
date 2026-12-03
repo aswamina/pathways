@@ -7,7 +7,7 @@ CANT_CONFIRM = "I can't confirm that from the information I have."
 
 PLAN_LABEL = "This is your plan, not an application, enrollment, or award."
 
-DEMO_BADGE = "Demo mode: simulated AI responses"
+DEMO_BADGE = "Demo mode: simulated AI responses."
 
 # Phrases that would present a plan or a check as a commitment (SPEC C3).
 BANNED_PHRASES = [

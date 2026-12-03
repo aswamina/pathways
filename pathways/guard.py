@@ -7,6 +7,7 @@ no banned commitment phrase. On failure the caller shows a deterministic fallbac
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -25,6 +26,18 @@ NAMED_THING_RE = re.compile(
     r"(?:University|College|Institute|Academy|School|Center|Apprenticeship|Certificate|Training|Grant|Funds)\b"
 )
 DATE_FIELDS = ("start_date", "application_deadline", "priority_deadline", "age_reference_date", "last_checked")
+
+
+# Model output often uses typographic quotes/dashes; normalize before matching
+# so "You’re eligible" can't slip past a check written for "you're eligible".
+_TYPOGRAPHIC = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201c": '"', "\u201d": '"',
+                              "\u2013": "-", "\u2014": "-", "\u00a0": " "})
+
+
+def normalize(text: str) -> str:
+    """NFKC, straight quotes, collapsed whitespace. Used for matching only, never for display."""
+    text = unicodedata.normalize("NFKC", text).translate(_TYPOGRAPHIC)
+    return re.sub(r"\s+", " ", text)
 
 
 @dataclass
@@ -88,8 +101,8 @@ def check(output: str, payload: dict) -> GuardResult:
         if amount not in allowed_amounts:
             reasons.append(f"amount_not_in_records:{amount}")
 
-    # 7. No commitment language.
-    lowered = output.lower()
+    # 7. No commitment language (after normalizing quotes, spacing and case).
+    lowered = normalize(output).lower()
     for phrase in BANNED_PHRASES:
         if re.search(r"\b" + re.escape(phrase) + r"\b", lowered):
             reasons.append(f"banned_phrase:{phrase}")
